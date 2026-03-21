@@ -13,6 +13,7 @@ let produtos = [
 
 let proximoID = 6;
 
+// GET de filtragem e listagem
 app.get('/api/produtos', (req, res) => {
 
   const { categoria, preco_max, preco_min } = req.query;
@@ -31,9 +32,10 @@ app.get('/api/produtos', (req, res) => {
     resultado = resultado.filter(p => p.preco >= parseFloat(preco_min));
   }
 
-  res.json(resultado);
+  res.status(200).json(resultado);
 });
 
+// GET por ID
 app.get('/api/produtos/:id', (req, res) => {
 
   const produto = produtos.find(p => p.id === parseInt(req.params.id));
@@ -42,12 +44,26 @@ app.get('/api/produtos/:id', (req, res) => {
     return res.status(404).json({ erro: "Produto não encontrado" });
   }
 
-  res.json(produto);
+  res.status(200).json(produto);
 });
 
+// POST: Cria os produtos
 app.post('/api/produtos', (req, res) => {
 
   const { nome, preco, categoria, estoque } = req.body;
+
+  // Validações do POST
+  if (!nome || !preco || !categoria || !estoque) {
+    return res.status(400).json({ erro: "Todos os campos são obrigatórios" });
+  }
+
+  if (typeof preco !== "number" || preco <= 0) {
+    return res.status(400).json({ erro: "Preço deve ser um número válido" });
+  }
+
+  if (typeof estoque !== "number" || estoque < 0) {
+    return res.status(400).json({ erro: "Estoque deve ser um número válido" });
+  }
 
   const novoProduto = {
     id: proximoID++,
@@ -59,7 +75,10 @@ app.post('/api/produtos', (req, res) => {
 
   produtos.push(novoProduto);
 
-  res.status(201).json(novoProduto);
+  res.status(201).json({
+    mensagem: "Produto criado com sucesso!",
+    produto: novoProduto
+  });
 });
 
 app.listen(3000, () => {
