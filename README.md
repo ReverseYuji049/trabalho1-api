@@ -33,3 +33,9 @@ Cria um novo produto
   "categoria": "Roupa",
   "estoque": 10
 }
+
+## Testes com Postman
+
+1. Importe a collection em /postman/Trabalho-API.postman_collection.json
+2. Execute as requisições
+3. Base URL: http://localhost:3000
